@@ -1,6 +1,6 @@
 # Weather App for the United States!
 
-To see this in action: [weather app](https://toninjaa.github.io/weather-app/)
+To see this in action: [weather app](https://xpiate.github.io/weather-app/)
 
 ![The 7 day forecast for New York on a desktop screen](docs/screenshots/desktop.png)
 
