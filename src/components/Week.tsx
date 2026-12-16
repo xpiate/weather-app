@@ -5,6 +5,7 @@ import Day from './Day';
 import ErrorModal from './ErrorModal';
 import LoaderModal from './LoaderModal';
 import Today from './Today';
+import AlertBanner from './AlertBanner';
 import { HalfDayWeather, FullDayWeather, HourlyByDate } from '../types/Weather';
 import type { Place } from '../App';
 import { fetchLatestObservation, Observation } from '../utils/observations';
@@ -12,6 +13,7 @@ import { WEATHER_API_ORIGIN, weatherApiUrl } from '../utils/weatherApi';
 import { fetchHourlyForecast, localDate } from '../utils/hourly';
 import { fetchPrecipGrid, periodAmounts, PrecipGrid } from '../utils/precipitation';
 import { dayName, formatDate } from '../utils/dayTitle';
+import { fetchActiveAlerts, WeatherAlert } from '../utils/alerts';
 
 const SERVER_DOWN_MSG = 'We\'re sorry, the weather API\'s server is temporarily down. Please try again later';
 const OUTSIDE_US_MSG = 'The National Weather Service only has forecasts for the US and its territories, and your location is outside that area. Pick a state instead.';
@@ -34,6 +36,7 @@ export default function Week(props: Props) {
     loading: false,
   });
   const [hourly, setHourly] = useState<HourlyByDate>({});
+  const [alerts, setAlerts] = useState<WeatherAlert[]>([]);
   // Kept after closing so the dialog doesn't go blank while it fades out
   const [detail, setDetail] = useState({
     day: null as FullDayWeather | null,
@@ -119,6 +122,7 @@ export default function Week(props: Props) {
   async function retrieveWeatherData() {
     const request = ++requestId.current;
     setHourly({});
+    setAlerts([]);
     setWeather({
       ...weather,
       loading: true,
@@ -127,6 +131,11 @@ export default function Week(props: Props) {
     const weatherURL = `${WEATHER_API_ORIGIN}/points/${place.latitude},${place.longitude}`;
     let errorMsg = SERVER_DOWN_MSG;
     let errorTitle = 'Unexpected Error';
+
+    // Alerts need only the point, so they load alongside everything else and never fail it
+    fetchActiveAlerts(place.latitude, place.longitude).then(a => {
+      if (request === requestId.current) setAlerts(a);
+    });
 
     try {
       const res1 = await fetch(weatherURL);
@@ -218,6 +227,7 @@ export default function Week(props: Props) {
         spacing={{ xs: 2, sm: 4 }}
         sx={{ margin: { xs: '1em', sm: '2em' } }}
       >
+        <AlertBanner alerts={alerts} />
         <Today period={weather.currentWeather} observation={weather.observation} />
         <Stack
           direction={{ xs: 'column', lg: 'row' }}

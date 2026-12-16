@@ -2,7 +2,7 @@
   "name": "weather-app",
   "version": "0.1.0",
   "private": true,
-  "homepage": "https://toninjaa.github.io/weather-app",
+  "homepage": "https://xpiate.github.io/weather-app",
   "type": "module",
   "dependencies": {
     "@emotion/react": "^11.11.4",
